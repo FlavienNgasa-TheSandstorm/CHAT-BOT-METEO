@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherBot Pro | Interface Séparée</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a365d;
+            --secondary: #2d74da;
+            --accent: #0ea5e9;
+            --background: #0f172a;
+            --chat-bg: rgba(30, 41, 59, 0.98);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* CONTAINER PRINCIPAL FLEX */
+        .main-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== PARTIE GAUCHE - CHAT ===== */
+        .chat-section {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+            border-right: 2px solid var(--glass-border);
+            position: relative;
+        }
+
+        /* Header du chat */
+        .chat-header {
+            background: linear-gradient(135deg, rgba(45, 116, 218, 0.9), rgba(14, 165, 233, 0.9));
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+        }
+
+        .chat-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .chat-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Zone de messages AVEC SCROLLBAR FORCÉE */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 0;
+        }
+
+        /* SCROLLBAR TRÈS VISIBLE */
+        .chat-messages::-webkit-scrollbar {
+            width: 14px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            border-radius: 8px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--accent), #38bdf8);
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+            border: 2px solid var(--glass-border);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, rgba(45, 116, 218, 0.8), rgba(14, 165, 233, 0.8));
+            color: white;
+        }
+
+        .bot-message .message-content {
+            background: rgba(30, 41, 59, 0.7);
+            color: var(--text-primary);
+        }
+
+        /* Input fixe en bas */
+        .chat-input-container {
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.9);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid var(--glass-border);
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        #send-btn {
+            width: 46px;
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* ===== PARTIE DROITE - CARROUSEL ===== */
+        .carousel-section {
+            width: 60%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .weather-scene.active {
+            opacity: 1;
+        }
+
+        .scene-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .scene-content {
+            text-align: center;
+            z-index: 2;
+            position: relative;
+            max-width: 80%;
+        }
+
+        .scene-weather-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5));
+            color: white;
+        }
+
+        .scene-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .scene-description {
+            font-size: 22px;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 800px;
+            line-height: 1.6;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+
+        /* Images de fond */
+        .rain-scene {
+            background-image: url('https://images.unsplash.com/photo-1519692933481-e162a57d6721?ixlib=rb-4.0.3&auto=format&fit=crop&w=2160&q=80');
+        }
+
+        .sunny-scene {
+            background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2160&q=80');
+        }
+
+        .snow-scene {
+            background-image: url('https://images.unsplash.com/photo-1418985991508-e47386d96a71?ixlib=rb-4.0.3&auto=format&fit=crop&w=2160&q=80');
+        }
+
+        .cloudy-scene {
+            background-image: url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2160&q=80');
+        }
+
+        .storm-scene {
+            background-image: url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2160&q=80');
+        }
+
+        /* Animations */
+        .rain {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 3;
+        }
+
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 35px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.1));
+            animation: rainFall linear infinite;
+        }
+
+        @keyframes rainFall {
+            0% { transform: translateY(-100px) rotate(10deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(10deg); opacity: 0; }
+        }
+
+        .snow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 3;
+        }
+
+        .snowflake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            animation: snowFall linear infinite;
+            filter: blur(1px);
+        }
+
+        @keyframes snowFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .sun {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #FFFBEB, #FEF3C7);
+            border-radius: 50%;
+            top: 15%;
+            right: 10%;
+            animation: sunPulse 4s ease-in-out infinite;
+            box-shadow: 0 0 100px #F59E0B, 0 0 150px rgba(245, 158, 11, 0.5);
+            z-index: 3;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .lightning {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            animation: lightningFlash 6s infinite;
+            z-index: 3;
+        }
+
+        @keyframes lightningFlash {
+            0%, 100% { opacity: 0; }
+            1%, 3%, 5% { opacity: 0.8; }
+            2%, 4%, 6% { opacity: 0.4; }
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            animation: cloudFloat linear infinite;
+            filter: blur(8px);
+            z-index: 3;
+        }
+
+        @keyframes cloudFloat {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        /* Indicateurs carrousel */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .indicator.active {
+            background: white;
+            transform: scale(1.3);
+            border-color: white;
+        }
+
+        /* Bouton scroll */
+        .scroll-to-bottom {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 20px rgba(45, 116, 218, 0.4);
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .scroll-to-bottom.visible {
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .chat-section { width: 50%; }
+            .carousel-section { width: 50%; }
+            
+            .scene-weather-icon { font-size: 100px; }
+            .scene-title { font-size: 40px; }
+            .scene-description { font-size: 20px; }
+        }
+
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .chat-section, .carousel-section { width: 100%; }
+            .chat-section { height: 50%; }
+            .carousel-section { height: 50%; }
+            
+            .scene-weather-icon { font-size: 80px; }
+            .scene-title { font-size: 32px; }
+            .scene-description { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL AVEC DEUX COLONNES -->
+    <div class="main-container">
+        
+        <!-- ===== COLONNE GAUCHE - CHAT ===== -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <div class="chat-title">🌤️ WeatherBot Pro</div>
+                <div class="chat-subtitle">Assistant météo intelligent</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    Bonjour ! Demandez-moi la météo de n'importe quelle ville dans le monde.
+                </div>
+                <!-- Les messages seront ajoutés ici par JavaScript -->
+            </div>
+
+            <button class="scroll-to-bottom" id="scroll-to-bottom">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+
+            <div class="chat-input-container">
+                <input type="text" id="user-input" placeholder="Ex: Météo à Paris, Dakar, Tokyo..." autocomplete="off">
+                <button id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== COLONNE DROITE - CARROUSEL ===== -->
+        <section class="carousel-section">
+            <!-- Scène Pluie -->
+            <div class="weather-scene rain-scene active">
+                <div class="scene-overlay"></div>
+                <div class="rain" id="rain-container"></div>
+                <div class="scene-content">
+                    <div class="scene-weather-icon">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                    </div>
+                    <h2 class="scene-title">Pluie Tropicale</h2>
+                    <p class="scene-description">Précipitations abondantes dans les régions tropicales</p>
+                </div>
+            </div>
+
+            <!-- Scène Soleil -->
+            <div class="weather-scene sunny-scene">
+                <div class="scene-overlay"></div>
+                <div class="sun"></div>
+                <div class="scene-content">
+                    <div class="scene-weather-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <h2 class="scene-title">Ciel Dégagé</h2>
+                    <p class="scene-description">Ensoleillement maximal avec visibilité excellente</p>
+                </div>
+            </div>
+
+            <!-- Scène Neige -->
+            <div class="weather-scene snow-scene">
+                <div class="scene-overlay"></div>
+                <div class="snow" id="snow-container"></div>
+                <div class="scene-content">
+                    <div class="scene-weather-icon">
+                        <i class="fas fa-snowflake"></i>
+                    </div>
+                    <h2 class="scene-title">Chutes de Neige</h2>
+                    <p class="scene-description">Conditions hivernales avec accumulation de neige</p>
+                </div>
+            </div>
+
+            <!-- Scène Nuageux -->
+            <div class="weather-scene cloudy-scene">
+                <div class="scene-overlay"></div>
+                <div class="scene-content">
+                    <div class="scene-weather-icon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h2 class="scene-title">Ciel Couvert</h2>
+                    <p class="scene-description">Nuages persistants avec conditions stables</p>
+                </div>
+            </div>
+
+            <!-- Scène Orage -->
+            <div class="weather-scene storm-scene">
+                <div class="scene-overlay"></div>
+                <div class="lightning"></div>
+                <div class="scene-content">
+                    <div class="scene-weather-icon">
+                        <i class="fas fa-poo-storm"></i>
+                    </div>
+                    <h2 class="scene-title">Orages Actifs</h2>
+                    <p class="scene-description">Activité orageuse avec précipitations intenses</p>
+                </div>
+            </div>
+
+            <div class="carousel-indicators" id="carousel-indicators">
+                <div class="indicator active" data-index="0"></div>
+                <div class="indicator" data-index="1"></div>
+                <div class="indicator" data-index="2"></div>
+                <div class="indicator" data-index="3"></div>
+                <div class="indicator" data-index="4"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        class ChatInterface {
+            constructor() {
+                this.chatMessages = document.getElementById('chat-messages');
+                this.userInput = document.getElementById('user-input');
+                this.sendBtn = document.getElementById('send-btn');
+                this.scrollButton = document.getElementById('scroll-to-bottom');
+                this.indicators = document.querySelectorAll('.indicator');
+                this.currentScene = 0;
+                this.isNearBottom = true;
+                
+                this.init();
+            }
+            
+            init() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.userInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+                
+                // Gestion du scroll
+                this.chatMessages.addEventListener('scroll', () => this.handleScroll());
+                this.scrollButton.addEventListener('click', () => this.scrollToBottom());
+                
+                // Indicateurs carrousel
+                this.indicators.forEach(indicator => {
+                    indicator.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.getAttribute('data-index'));
+                        this.showScene(index);
+                    });
+                });
+                
+                this.userInput.focus();
+                this.createWeatherAnimations();
+                this.startWeatherCarousel();
+            }
+            
+            handleScroll() {
+                const threshold = 150;
+                const position = this.chatMessages.scrollTop + this.chatMessages.clientHeight;
+                const height = this.chatMessages.scrollHeight;
+                
+                this.isNearBottom = position > height - threshold;
+                
+                if (this.isNearBottom) {
+                    this.scrollButton.classList.remove('visible');
+                } else {
+                    this.scrollButton.classList.add('visible');
+                }
+            }
+            
+            scrollToBottom() {
+                this.chatMessages.scrollTo({
+                    top: this.chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+                this.scrollButton.classList.remove('visible');
+                this.isNearBottom = true;
+            }
+            
+            createWeatherAnimations() {
+                // Animation pluie
+                const rainContainer = document.getElementById('rain-container');
+                for (let i = 0; i < 120; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = Math.random() * 100 + '%';
+                    drop.style.animationDelay = Math.random() * 5 + 's';
+                    drop.style.animationDuration = (1 + Math.random() * 3) + 's';
+                    rainContainer.appendChild(drop);
+                }
+
+                // Animation neige
+                const snowContainer = document.getElementById('snow-container');
+                for (let i = 0; i < 100; i++) {
+                    const flake = document.createElement('div');
+                    flake.className = 'snowflake';
+                    flake.style.left = Math.random() * 100 + '%';
+                    flake.style.width = (5 + Math.random() * 10) + 'px';
+                    flake.style.height = flake.style.width;
+                    flake.style.animationDelay = Math.random() * 15 + 's';
+                    flake.style.animationDuration = (8 + Math.random() * 20) + 's';
+                    snowContainer.appendChild(flake);
+                }
+
+                // Animation nuages
+                const cloudyScene = document.querySelector('.cloudy-scene');
+                for (let i = 0; i < 15; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.style.width = (150 + Math.random() * 250) + 'px';
+                    cloud.style.height = (80 + Math.random() * 120) + 'px';
+                    cloud.style.top = (10 + Math.random() * 80) + '%';
+                    cloud.style.animationDelay = Math.random() * 40 + 's';
+                    cloud.style.animationDuration = (50 + Math.random() * 80) + 's';
+                    cloudyScene.appendChild(cloud);
+                }
+            }
+
+            showScene(index) {
+                const scenes = document.querySelectorAll('.weather-scene');
+                scenes[this.currentScene].classList.remove('active');
+                this.indicators[this.currentScene].classList.remove('active');
+                
+                this.currentScene = index;
+                scenes[this.currentScene].classList.add('active');
+                this.indicators[this.currentScene].classList.add('active');
+            }
+
+            startWeatherCarousel() {
+                setInterval(() => {
+                    const nextScene = (this.currentScene + 1) % 5;
+                    this.showScene(nextScene);
+                }, 7000);
+            }
+            
+            addMessage(content, isUser = false) {
+                const welcomeMsg = this.chatMessages.querySelector('.welcome-message');
+                if (welcomeMsg && this.chatMessages.children.length > 1) {
+                    welcomeMsg.remove();
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = `avatar ${isUser ? 'user-avatar' : 'bot-avatar'}`;
+                avatar.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                messageContent.innerHTML = content.replace(/\n/g, '<br>');
+                
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(messageContent);
+                this.chatMessages.appendChild(messageDiv);
+                
+                if (this.isNearBottom) {
+                    this.scrollToBottom();
+                }
+            }
+            
+            async sendMessage() {
+                const message = this.userInput.value.trim();
+                if (!message) return;
+                
+                this.addMessage(message, true);
+                
+                this.userInput.value = '';
+                this.userInput.disabled = true;
+                this.sendBtn.disabled = true;
+                
+                try {
+                    const response = await fetch('/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.addMessage(data.response, false);
+                    } else {
+                        this.addMessage('❌ ' + data.response, false);
+                    }
+                    
+                } catch (error) {
+                    this.addMessage('❌ Erreur de connexion avec le serveur.', false);
+                    console.error('Erreur:', error);
+                } finally {
+                    this.userInput.disabled = false;
+                    this.sendBtn.disabled = false;
+                    this.userInput.focus();
+                }
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChatInterface();
+        });
+    </script>
+</body>
+</html>

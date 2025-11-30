@@ -1,0 +1,27 @@
+version: "3.1"
+
+stories:
+- story: demande meteo avec ville
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: demander_meteo
+    - action: utter_demander_ville
+    - intent: donner_ville
+      entities:
+        - ville
+    - action: action_donner_meteo
+
+- story: donne directement la ville
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: donner_ville
+      entities:
+        - ville
+    - action: action_donner_meteo
+
+- story: au revoir
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye

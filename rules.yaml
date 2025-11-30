@@ -1,0 +1,12 @@
+version: "3.1"
+
+rules:
+- rule: Répondre au défi du bot
+  steps:
+    - intent: bot_challenge
+    - action: utter_iamabot
+
+- rule: Demander la météo
+  steps:
+    - intent: demander_meteo
+    - action: utter_demander_ville

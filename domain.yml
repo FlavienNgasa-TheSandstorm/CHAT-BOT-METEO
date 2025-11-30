@@ -1,0 +1,42 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - bot_challenge
+  - demander_meteo
+  - donner_ville
+
+entities:
+  - ville
+
+slots:
+  ville:
+    type: text
+    influence_conversation: true
+    mappings:
+    - type: from_entity
+      entity: ville
+
+responses:
+  utter_greet:
+    - text: "Bonjour ! Je suis votre assistant météo. Pour quelle ville souhaitez-vous connaître la météo ?"
+  
+  utter_goodbye:
+    - text: "Au revoir ! Bonne journée :)"
+  
+  utter_meteo_non_trouvee:
+    - text: "Désolé, je n'ai pas pu obtenir la météo pour {ville}. Vérifiez le nom de la ville."
+  
+  utter_demander_ville:
+    - text: "Pour quelle ville souhaitez-vous connaître la météo ?"
+  
+  utter_iamabot:
+    - text: "Je suis un assistant météo créé avec Rasa !"
+
+actions:
+  - action_donner_meteo
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

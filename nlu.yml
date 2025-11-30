@@ -1,0 +1,136 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - Bonjour
+    - Salut
+    - Hello
+    - Coucou
+    - Bonsoir
+    - Yo
+    - Salam
+    - Bonjour Monsieur
+    - Bonjour Madame
+
+- intent: goodbye
+  examples: |
+    - Au revoir
+    - Bye
+    - À plus
+    - Salut
+    - Je me casse
+    - À bientôt
+    - Bonne journée
+    - Ciao
+
+- intent: bot_challenge
+  examples: |
+    - Es-tu un robot ?
+    - Qui es-tu ?
+    - Tu es un humain ?
+    - Je parle à un bot ?
+    - Tu es un programme ?
+    - C'est un chatbot ?
+
+- intent: demander_meteo
+  examples: |
+    - Quelle est la météo ?
+    - Donne-moi la météo
+    - Il fait quel temps ?
+    - Météo du jour
+    - Conditions météo
+    - Prévisions météorologiques
+    - Quel temps il fait ?
+    - Donne la météo
+    - Météo actuelle
+    - Température actuelle
+    - Conditions actuelles
+
+- intent: donner_ville
+  examples: |
+    - [Paris](ville)
+    - [Lyon](ville)
+    - [Marseille](ville)
+    - [Dakar](ville)
+    - [Abidjan](ville)
+    - [Lagos](ville)
+    - [Kinshasa](ville)
+    - [Accra](ville)
+    - [Bamako](ville)
+    - [Ouagadougou](ville)
+    - [Lomé](ville)
+    - [Cotonou](ville)
+    - [Yaoundé](ville)
+    - [Douala](ville)
+    - [Antananarivo](ville)
+    - [Alger](ville)
+    - [Tunis](ville)
+    - [Casablanca](ville)
+    - [Rabat](ville)
+    - [Le Caire](ville)
+    - [Alexandrie](ville)
+    - [Khartoum](ville)
+    - [Addis-Abeba](ville)
+    - [Nairobi](ville)
+    - [Kampala](ville)
+    - [Dar es Salaam](ville)
+    - [Lusaka](ville)
+    - [Harare](ville)
+    - [Johannesburg](ville)
+    - [Le Cap](ville)
+    - [Durban](ville)
+    - [Pretoria](ville)
+    - [Windhoek](ville)
+    - [Gaborone](ville)
+    - [Maputo](ville)
+    - [Port Louis](ville)
+    - [Victoria](ville)
+    - [Moroni](ville)
+    - [Mogadiscio](ville)
+    - [Djibouti](ville)
+    - [Asmara](ville)
+    - [Banjul](ville)
+    - [Bissau](ville)
+    - [Praia](ville)
+    - [Conakry](ville)
+    - [Bissau](ville)
+    - [Malabo](ville)
+    - [Libreville](ville)
+    - [Brazzaville](ville)
+    - [Bangui](ville)
+    - [N'Djamena](ville)
+    - [Niamey](ville)
+    - [Nouakchott](ville)
+    - [Météo à Dakar](ville)
+    - [Quel temps à Abidjan](ville) ?
+    - [Conditions à Lagos](ville)
+    - [Météo de Kinshasa](ville)
+    - [Température à Accra](ville)
+    - [Météo à Bamako](ville)
+    - [Quel temps fait-il à Ouagadougou](ville) ?
+    - [Lomé](ville)
+    - [Cotonou](ville)
+    - [Yaoundé](ville)
+    - [Douala](ville)
+    - [Antananarivo](ville)
+    - [Londres](ville)
+    - [Tokyo](ville)
+    - [New York](ville)
+    - [Berlin](ville)
+    - [Rome](ville)
+    - [Madrid](ville)
+    - [Moscou](ville)
+    - [Pékin](ville)
+    - [Sydney](ville)
+    - [Rio de Janeiro](ville)
+    - [Buenos Aires](ville)
+    - [Mexico](ville)
+    - [Toronto](ville)
+    - [Lubumbashi](ville)
+    - [Kisangani](ville)
+    - [Beni](ville)
+    - [Goma](ville)
+    - [Butembo](ville)
+    - [Mbandaka](ville)
+  
